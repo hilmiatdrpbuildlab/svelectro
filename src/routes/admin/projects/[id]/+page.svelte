@@ -21,7 +21,7 @@
 	back={{ href: '/admin/projects', label: 'Realisaties' }}
 >
 	{#snippet actions()}
-		{#if p}<a href="/#realisaties" target="_blank" class="btn-outline btn-sm"><Icon name="external" class="h-4 w-4" />Bekijken</a>{/if}
+		{#if p}<a href="/realisaties?project={p.slug}" target="_blank" class="btn-outline btn-sm"><Icon name="external" class="h-4 w-4" />Bekijken</a>{/if}
 	{/snippet}
 </PageHeader>
 

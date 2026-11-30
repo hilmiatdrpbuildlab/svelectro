@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+	bigint,
 	boolean,
 	date,
 	index,
@@ -106,11 +107,46 @@ export const inquiries = pgTable(
 		attachmentUrl: text(),
 		attachmentKey: text(),
 		attachmentName: text(),
+		/** Where the visitor came from on this visit (Google, Facebook, Direct…); null when unknown. */
+		source: text(),
+		/** First page of the visit that ended in this request, e.g. /diensten. */
+		landingPath: text(),
 		status: inquiryStatus().notNull().default('new'),
 		createdAt: createdAt()
 	},
 	(t) => [index('inquiries_status_idx').on(t.status, t.createdAt)]
 );
+
+/**
+ * Cookieless site statistics. No IP address or cookie is stored: `visitor` is a hash of
+ * (secret, day, IP, browser) that changes every day, so a visitor can be counted once per day
+ * but never followed across days. Rows older than ~13 months are pruned.
+ */
+export const analyticsEvents = pgTable(
+	'analytics_events',
+	{
+		id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+		/** 'pageview' or 'click' */
+		kind: text().notNull(),
+		path: text().notNull(),
+		/** Click target: phone, email, quote, instagram, facebook, route, share-… */
+		target: text(),
+		/** Only on the first page view of a visit: Google, Facebook, Instagram, Direct… */
+		source: text(),
+		/** 'mobile' or 'desktop' */
+		device: text().notNull(),
+		visitor: text().notNull(),
+		createdAt: createdAt()
+	},
+	(t) => [index('analytics_events_created_idx').on(t.createdAt), index('analytics_events_kind_idx').on(t.kind, t.createdAt)]
+);
+
+/** Server-only state of third-party connections (e.g. the Instagram token and cached feed). Never sent to the browser. */
+export const integrations = pgTable('integrations', {
+	key: text().primaryKey(),
+	value: jsonb().notNull(),
+	updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow()
+});
 
 export const adminUsers = pgTable(
 	'admin_users',

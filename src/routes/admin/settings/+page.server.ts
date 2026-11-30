@@ -2,10 +2,20 @@ import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { ICON_NAMES, type SiteSettings } from '$lib/content';
 import { storeImage } from '$lib/server/media';
+import {
+	connectInstagram,
+	disconnectInstagram,
+	getInstagramStatus,
+	refreshInstagramNow,
+	setInstagramEnabled
+} from '$lib/server/instagram';
 import { getSettings, saveSetting } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => ({ settings: await getSettings(locals.db) });
+export const load: PageServerLoad = async ({ locals }) => {
+	const [settings, instagram] = await Promise.all([getSettings(locals.db), getInstagramStatus(locals.db)]);
+	return { settings, instagram };
+};
 
 const str = (max = 300) => z.string().trim().max(max);
 const url = z
@@ -139,6 +149,32 @@ export const actions: Actions = {
 		if (!parsed.success) return fail(400, { section: 'seo', error: 'Controleer de velden.', errors: fieldErrors(parsed.error) });
 		await saveSetting(locals.db, 'seo', { ...s.seo, ...parsed.data, siteUrl: parsed.data.siteUrl.replace(/\/+$/, '') });
 		return { section: 'seo', message: 'SEO opgeslagen.' };
+	},
+
+	instagramConnect: async ({ request, locals }) => {
+		const token = String((await request.formData()).get('token') ?? '').trim();
+		if (!/^[A-Za-z0-9_\-.|]{40,600}$/.test(token))
+			return fail(400, { section: 'instagram', error: 'Plak de volledige toegangscode (een lange reeks letters en cijfers).' });
+		const error = await connectInstagram(locals.db, locals.storage(), token);
+		if (error) return fail(400, { section: 'instagram', error });
+		return { section: 'instagram', message: 'Instagram verbonden. De feed staat op de homepage.' };
+	},
+
+	instagramToggle: async ({ request, locals }) => {
+		const enabled = (await request.formData()).get('enabled') === '1';
+		await setInstagramEnabled(locals.db, enabled);
+		return { section: 'instagram', message: enabled ? 'Instagram-feed zichtbaar op de homepage.' : 'Instagram-feed verborgen.' };
+	},
+
+	instagramRefresh: async ({ locals }) => {
+		const error = await refreshInstagramNow(locals.db, locals.storage());
+		if (error) return fail(400, { section: 'instagram', error });
+		return { section: 'instagram', message: 'Feed vernieuwd.' };
+	},
+
+	instagramDisconnect: async ({ locals }) => {
+		await disconnectInstagram(locals.db, locals.storage());
+		return { section: 'instagram', message: 'Instagram losgekoppeld.' };
 	},
 
 	theme: async ({ request, locals }) => {

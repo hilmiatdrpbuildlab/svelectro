@@ -6,12 +6,19 @@
 		path = '/',
 		title,
 		description,
+		image: pageImage,
+		ogPath,
 		services = []
 	}: {
 		settings: SiteSettings;
+		/** Canonical path of the page. */
 		path?: string;
 		title?: string;
 		description?: string;
+		/** Picture shown when the page is shared; defaults to the SEO image, then the hero photo. */
+		image?: string;
+		/** og:url when it differs from the canonical path, e.g. /realisaties?project=… */
+		ogPath?: string;
 		services?: { title: string; shortDescription: string }[];
 	} = $props();
 
@@ -20,7 +27,8 @@
 	const url = $derived(base + path);
 	const metaTitle = $derived(title ?? settings.seo.title);
 	const metaDescription = $derived(description ?? settings.seo.description);
-	const image = $derived(settings.seo.ogImageUrl || settings.hero.imageUrl);
+	const image = $derived(pageImage || settings.seo.ogImageUrl || settings.hero.imageUrl);
+	const shareUrl = $derived(base + (ogPath ?? path));
 
 	const jsonLd = $derived({
 		'@context': 'https://schema.org',
@@ -31,7 +39,7 @@
 		slogan: c.tagline,
 		url: base,
 		logo: `${base}/apple-touch-icon.png`,
-		image: image || undefined,
+		image: settings.seo.ogImageUrl || settings.hero.imageUrl || undefined,
 		description: settings.seo.description,
 		telephone: c.phone.replace(/\s+/g, ''),
 		email: c.email,
@@ -81,7 +89,7 @@
 	<meta property="og:site_name" content={c.legalName} />
 	<meta property="og:title" content={metaTitle} />
 	<meta property="og:description" content={metaDescription} />
-	<meta property="og:url" content={url} />
+	<meta property="og:url" content={shareUrl} />
 	{#if image}
 		<meta property="og:image" content={image} />
 		<meta name="twitter:image" content={image} />

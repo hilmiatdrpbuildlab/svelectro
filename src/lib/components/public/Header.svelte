@@ -3,33 +3,26 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import { telHref, type CompanySettings } from '$lib/content';
 	import { t } from '$lib/i18n';
+	import { QUOTE_PATH } from '$lib/quote';
+	import { page } from '$app/state';
 
 	let { company }: { company: CompanySettings } = $props();
 
 	const links = [
-		{ href: '#diensten', label: t('nav.services') },
-		{ href: '#realisaties', label: t('nav.projects') },
-		{ href: '#over-ons', label: t('nav.about') },
-		{ href: '#contact', label: t('nav.contact') }
+		{ href: '/diensten', label: t('nav.services') },
+		{ href: '/realisaties', label: t('nav.projects') },
+		{ href: '/over-ons', label: t('nav.about') },
+		{ href: '/contact', label: t('nav.contact') }
 	];
 
 	let open = $state(false);
 	let scrolled = $state(false);
-	let current = $state('');
+	const isCurrent = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 
-	// Marks the section in view so the menu shows where you are on the page.
+	// Close the mobile menu after any navigation (link, back button).
 	$effect(() => {
-		const sections = links
-			.map((l) => document.getElementById(l.href.slice(1)))
-			.filter((el): el is HTMLElement => !!el);
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) if (e.isIntersecting) current = `#${e.target.id}`;
-			},
-			{ rootMargin: '-45% 0px -50% 0px' }
-		);
-		sections.forEach((el) => io.observe(el));
-		return () => io.disconnect();
+		page.url.pathname;
+		open = false;
 	});
 
 	$effect(() => {
@@ -70,7 +63,7 @@
 				<li>
 					<a
 						href={l.href}
-						aria-current={current === l.href ? 'location' : undefined}
+						aria-current={isCurrent(l.href) ? 'page' : undefined}
 						class="relative rounded-md px-3.5 py-2 text-[0.95rem] font-semibold text-ink-200 transition hover:text-white after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform hover:after:scale-x-100 aria-[current]:text-white aria-[current]:after:scale-x-100"
 					>
 						{l.label}
@@ -87,7 +80,7 @@
 				<Icon name="phone" class="h-4 w-4 text-brand-500" />
 				<span class="tabular-nums">{company.phone}</span>
 			</a>
-			<a href="#offerte" class="btn-primary hidden !min-h-11 sm:inline-flex">
+			<a href={QUOTE_PATH} class="btn-primary hidden !min-h-11 sm:inline-flex">
 				{t('nav.cta')}
 				<Icon name="arrow-right" class="h-4 w-4" />
 			</a>
@@ -112,7 +105,8 @@
 						<a
 							href={l.href}
 							onclick={() => (open = false)}
-							class="display flex items-center justify-between border-b border-white/10 py-5 text-4xl text-white"
+							aria-current={isCurrent(l.href) ? 'page' : undefined}
+							class="display flex items-center justify-between border-b border-white/10 py-5 text-4xl text-white aria-[current]:text-brand-500"
 						>
 							{l.label}
 							<Icon name="arrow-right" class="h-6 w-6 text-brand-500" />
@@ -125,7 +119,7 @@
 					<Icon name="phone" class="h-4 w-4" />
 					{company.phone}
 				</a>
-				<a href="#offerte" onclick={() => (open = false)} class="btn-primary w-full">{t('nav.cta')}</a>
+				<a href={QUOTE_PATH} onclick={() => (open = false)} class="btn-primary w-full">{t('nav.cta')}</a>
 			</div>
 		</div>
 	{/if}

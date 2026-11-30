@@ -13,6 +13,7 @@
 		{ href: '/admin/projects', label: 'Realisaties', icon: 'briefcase' },
 		{ href: '/admin/services', label: 'Diensten', icon: 'wrench' },
 		{ href: '/admin/testimonials', label: 'Reviews', icon: 'quote' },
+		{ href: '/admin/statistieken', label: 'Statistieken', icon: 'chart' },
 		{ href: '/admin/settings', label: 'Instellingen', icon: 'settings' }
 	]);
 	const isActive = (href: string) =>

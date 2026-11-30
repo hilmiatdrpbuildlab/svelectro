@@ -68,6 +68,14 @@
 				{#if q.email}<div><dt class="text-ink-500">E-mail</dt><dd><a href="mailto:{q.email}" class="font-semibold break-all text-ink-900 hover:text-brand-600">{q.email}</a></dd></div>{/if}
 				{#if q.phone}<div><dt class="text-ink-500">Telefoon</dt><dd><a href={telHref(q.phone)} class="font-semibold text-ink-900 hover:text-brand-600">{q.phone}</a></dd></div>{/if}
 				{#if q.city}<div><dt class="text-ink-500">Gemeente</dt><dd class="font-semibold text-ink-900">{q.city}</dd></div>{/if}
+				{#if q.source}
+					<div>
+						<dt class="text-ink-500">Kwam via</dt>
+						<dd class="font-semibold text-ink-900">
+							{q.source}{#if q.landingPath && q.landingPath !== '/contact'}<span class="font-normal text-ink-500"> · eerst op {q.landingPath}</span>{/if}
+						</dd>
+					</div>
+				{/if}
 			</dl>
 			{#if !q.email}<p class="mt-3 text-sm text-ink-500">Geen e-mailadres opgegeven: bel de klant terug.</p>{/if}
 			<div class="mt-5 grid gap-2">

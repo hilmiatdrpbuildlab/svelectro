@@ -3,7 +3,8 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import RichText from '$lib/components/RichText.svelte';
 	import { t } from '$lib/i18n';
-	import { requestQuoteFor } from '$lib/state/quote.svelte';
+	import { quoteHref } from '$lib/quote';
+	import { page } from '$app/state';
 
 	interface ServiceItem {
 		id: string;
@@ -15,7 +16,7 @@
 		coverImageUrl: string | null;
 	}
 
-	let { services }: { services: ServiceItem[] } = $props();
+	let { services, level = 'h2' }: { services: ServiceItem[]; level?: 'h1' | 'h2' } = $props();
 	let active = $state<ServiceItem | null>(null);
 	let open = $state(false);
 
@@ -23,6 +24,14 @@
 		active = s;
 		open = true;
 	}
+
+	// Footer links (/diensten#dienst-<slug>) open that service straight away.
+	$effect(() => {
+		const hash = page.url.hash;
+		if (!hash.startsWith('#dienst-')) return;
+		const match = services.find((x) => x.slug === decodeURIComponent(hash.slice('#dienst-'.length)));
+		if (match) show(match);
+	});
 
 	// Bento rhythm: the first two services get photo tiles, the rest compact icon tiles.
 	const layout = (i: number) =>
@@ -32,9 +41,9 @@
 <section id="diensten" class="bg-ink-50 py-20 sm:py-28" aria-labelledby="diensten-titel">
 	<div class="container-x">
 		<div class="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-			<h2 id="diensten-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance text-ink-950">
+			<svelte:element this={level} id="diensten-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance text-ink-950">
 				{t('services.title')}
-			</h2>
+			</svelte:element>
 			<p class="max-w-xl text-lg leading-relaxed text-ink-600 lg:justify-self-end">{t('services.intro')}</p>
 		</div>
 
@@ -113,18 +122,10 @@
 				<RichText text={active.fullDescription || active.shortDescription} />
 			</div>
 			<div class="mt-8 flex flex-col gap-3 sm:flex-row">
-				<button
-					type="button"
-					class="btn-primary"
-					onclick={() => {
-						const title = active!.title;
-						open = false;
-						requestQuoteFor(title);
-					}}
-				>
+				<a href={quoteHref(active.title)} class="btn-primary" onclick={() => (open = false)}>
 					{t('services.quote')}
 					<Icon name="arrow-right" class="h-4 w-4" />
-				</button>
+				</a>
 				<button type="button" class="btn-outline" onclick={() => (open = false)}>{t('services.back')}</button>
 			</div>
 		</div>

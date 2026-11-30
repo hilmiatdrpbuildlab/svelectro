@@ -30,8 +30,10 @@ src/
       media.ts, files.ts      Upload validation (magic bytes, size limits) and storage
       settings.ts             site_settings read/merge/save
   routes/
-    (public)/                 Landing page (+ quote form action), /privacy
-    admin/                    login, dashboard, projects, services, testimonials, inquiries, settings,
+    (public)/                 5 pages: / (home), /diensten, /realisaties, /over-ons, /contact (+ quote
+                              form action), plus /privacy
+    api/collect               Cookieless statistics beacon (see Statistics below)
+    admin/                    login, dashboard, projects, services, testimonials, inquiries, statistieken, settings,
                               files/[...key] (private attachments)
     robots.txt, sitemap.xml
 scripts/                      migrate.ts, seed.ts, create-admin.ts
@@ -47,6 +49,27 @@ drizzle/                      SQL migrations
 - CMS uploads are resized to max 2000 px and encoded to WebP **in the browser** (plus a 720 px thumbnail
   for project photos), then validated again on the server by magic bytes (JPG/PNG/WebP, max 12 MB).
   Deleting an image, project, service cover, inquiry or replaced hero/about photo also deletes its objects.
+
+## Pages, social media and statistics
+
+- **Pages:** home (hero, trust bar, previews of services/projects, reviews, Instagram feed), `/diensten`
+  (`#dienst-<slug>` opens a service), `/realisaties` (`?project=<slug>` opens a project; shared links get
+  that project's photo and title as preview), `/over-ons`, `/contact` (quote form; `?dienst=<naam>`
+  pre-selects the type of work). Each page has its own title, description and share image.
+- **Social media:** Facebook/Instagram/LinkedIn links from *Instellingen → Bedrijf & contact* (footer,
+  contact page, JSON-LD). Share buttons (Facebook, WhatsApp, copy link, native share) in the project
+  lightbox are plain links, so no Meta scripts or cookies.
+- **Instagram feed:** *Instellingen → Instagram*. Needs a Business/Creator account and a long-lived token
+  from a Meta app (product *Instagram → API setup with Instagram login*). The token is stored server-side
+  in `integrations`, renewed weekly, and the feed refreshes at most hourly in the background of a homepage
+  request (`src/lib/server/instagram.ts`). Images are copied to `media/instagram/…`, so visitors never
+  load anything from Meta.
+- **Statistics:** *Statistieken* in the CMS. A beacon (`src/lib/client/track.ts`) records page views and
+  clicks (phone, e-mail, quote, social, share) in `analytics_events`. No cookies, no storage in the
+  browser, no IPs: visitors are counted with a daily-rotating hash. CMS users are not counted. Rows are
+  pruned after ~13 months. Each quote request stores where the visit came from (`inquiries.source`,
+  `landing_path`), shown on the request in the CMS. Add `?utm_source=gbp|facebook|instagram` to links you
+  share to attribute them exactly.
 
 ## Local development
 
@@ -77,6 +100,10 @@ npx wrangler secret put NEON_STORAGE_SECRET_ACCESS_KEY
 npx wrangler secret put AUTH_SECRET
 npm run deploy
 ```
+
+**Always run `npm run db:migrate` before `npm run deploy`** when a release adds a migration: the new code
+writes to the new columns/tables (e.g. the quote form writes `inquiries.source`) and fails without them.
+Migrations are additive, so the old code keeps working against the migrated database.
 
 Public pages are cached at the edge for 60 s (Cache API in `hooks.server.ts`), so CMS changes are live
 within a minute. Add `?nocache` to a URL to bypass the cache. `/admin` is never cached.
