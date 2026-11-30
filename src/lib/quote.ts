@@ -1,10 +1,16 @@
-/** Lets a service card or project pre-select the type of work in the quote form. */
-export const quoteState = $state({ serviceType: '' });
+/** Links into the quote form on /contact, optionally with the type of work pre-selected. */
+
+export const QUOTE_PATH = '/contact#offerte';
+
+/** `/contact?dienst=Laadpalen#offerte`: the form picks the closest matching service. */
+export function quoteHref(service?: string) {
+	return service ? `/contact?dienst=${encodeURIComponent(service)}#offerte` : QUOTE_PATH;
+}
 
 const norm = (s: string) =>
 	s
 		.normalize('NFKD')
-		.replace(/[̀-ͯ]/g, '')
+		.replace(/[\u0300-\u036f]/g, '')
 		.toLowerCase();
 
 /**
@@ -19,12 +25,4 @@ export function matchService(hint: string, titles: string[]): string {
 	if (!stem) return '';
 	const key = stem.slice(0, 5);
 	return titles.find((t) => norm(t).includes(key)) ?? '';
-}
-
-export function requestQuoteFor(service: string) {
-	quoteState.serviceType = service;
-	const el = document.getElementById('offerte');
-	el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-	// Move focus to the first field once the scroll has started, for keyboard users.
-	setTimeout(() => (document.getElementById('fullName') as HTMLInputElement | null)?.focus({ preventScroll: true }), 400);
 }

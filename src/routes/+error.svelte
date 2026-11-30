@@ -20,7 +20,7 @@
 		</p>
 		<div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 			<a href="/" class="btn-primary">Naar de startpagina</a>
-			<a href="/#contact" class="btn-ghost-light">Contact</a>
+			<a href="/contact" class="btn-ghost-light">Contact</a>
 		</div>
 	</div>
 </div>

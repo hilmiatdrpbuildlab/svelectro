@@ -3,7 +3,8 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import RichText from '$lib/components/RichText.svelte';
 	import { t } from '$lib/i18n';
-	import { requestQuoteFor } from '$lib/state/quote.svelte';
+	import { quoteHref } from '$lib/quote';
+	import ShareButtons from './ShareButtons.svelte';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 
@@ -28,7 +29,19 @@
 		images: Img[];
 	}
 
-	let { projects }: { projects: ProjectItem[] } = $props();
+	let {
+		projects,
+		level = 'h2',
+		initialSlug = null,
+		shareBase
+	}: {
+		projects: ProjectItem[];
+		level?: 'h1' | 'h2';
+		/** From ?project=<slug>: open that project on load (links from the homepage and shared links). */
+		initialSlug?: string | null;
+		/** Site address used in share links, e.g. https://svelectro.be */
+		shareBase: string;
+	} = $props();
 
 	// Only categories with at least two projects get a chip; a filter that returns one tile is noise.
 	const counts = $derived(
@@ -67,6 +80,13 @@
 		if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
 	};
 
+	$effect(() => {
+		const p = initialSlug ? projects.find((x) => x.slug === initialSlug) : undefined;
+		if (p) show(p);
+	});
+
+	const shareUrl = (p: ProjectItem) => `${shareBase}/realisaties?project=${encodeURIComponent(p.slug)}`;
+
 	const formatDate = (d: string | null) =>
 		d ? new Date(d).toLocaleDateString('nl-BE', { month: 'long', year: 'numeric' }) : null;
 
@@ -80,9 +100,9 @@
 	<div class="container-x">
 		<div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 			<div class="max-w-2xl">
-				<h2 id="realisaties-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance text-ink-950">
+				<svelte:element this={level} id="realisaties-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance text-ink-950">
 					{t('projects.title')}
-				</h2>
+				</svelte:element>
 				<p class="mt-4 text-lg text-ink-600">{t('projects.intro')}</p>
 			</div>
 		</div>
@@ -235,18 +255,13 @@
 						{/each}
 					</ul>
 				{/if}
-				<button
-					type="button"
-					onclick={() => {
-						const category = current!.category;
-						open = false;
-						requestQuoteFor(category);
-					}}
-					class="btn-primary mt-8 w-full"
-				>
+				<a href={quoteHref(current.category)} onclick={() => (open = false)} class="btn-primary mt-8 w-full">
 					{t('projects.quote')}
 					<Icon name="arrow-right" class="h-4 w-4" />
-				</button>
+				</a>
+				<div class="mt-6 border-t border-white/10 pt-5">
+					<ShareButtons url={shareUrl(current)} title={current.title} />
+				</div>
 			</div>
 		</div>
 	{/if}

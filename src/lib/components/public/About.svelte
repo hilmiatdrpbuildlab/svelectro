@@ -3,7 +3,7 @@
 	import type { AboutSettings, CompanySettings } from '$lib/content';
 	import { t } from '$lib/i18n';
 
-	let { about, company }: { about: AboutSettings; company: CompanySettings } = $props();
+	let { about, company, level = 'h2' }: { about: AboutSettings; company: CompanySettings; level?: 'h1' | 'h2' } = $props();
 	const paragraphs = $derived(about.body.split(/\n{2,}/).filter(Boolean));
 </script>
 
@@ -28,7 +28,7 @@
 		</div>
 
 		<div>
-			<h2 id="over-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance">{about.title}</h2>
+			<svelte:element this={level} id="over-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance">{about.title}</svelte:element>
 			<div class="mt-6 max-w-[62ch] space-y-4 text-lg leading-relaxed text-ink-200">
 				{#each paragraphs as p, i (i)}<p>{p}</p>{/each}
 			</div>

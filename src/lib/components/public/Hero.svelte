@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import { telHref, type CompanySettings, type HeroSettings } from '$lib/content';
+	import { QUOTE_PATH } from '$lib/quote';
 
 	let { hero, company }: { hero: HeroSettings; company: CompanySettings } = $props();
 </script>
@@ -17,11 +18,11 @@
 			<p class="mt-7 max-w-xl text-lg leading-relaxed text-ink-200 sm:text-xl">{hero.subtitle}</p>
 
 			<div id="hero-cta" class="mt-9 flex flex-col gap-3 sm:flex-row">
-				<a href="#offerte" class="btn-primary text-base">
+				<a href={QUOTE_PATH} class="btn-primary text-base">
 					{hero.ctaPrimary}
 					<Icon name="arrow-right" class="h-4 w-4" />
 				</a>
-				<a href="#realisaties" class="btn-ghost-light text-base">{hero.ctaSecondary}</a>
+				<a href="/realisaties" class="btn-ghost-light text-base">{hero.ctaSecondary}</a>
 			</div>
 
 			<div class="mt-8 flex flex-col gap-2 text-sm text-ink-300 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">

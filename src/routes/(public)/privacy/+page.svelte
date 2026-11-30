@@ -41,8 +41,27 @@
 		<section>
 			<h2>Cookies</h2>
 			<p class="mt-3">
-				Deze website gebruikt geen tracking- of advertentiecookies. Enkel het beheerpaneel gebruikt een strikt
-				noodzakelijke sessiecookie.
+				Deze website gebruikt geen tracking- of advertentiecookies en bewaart niets in uw browser. Enkel het beheerpaneel
+				gebruikt een strikt noodzakelijke sessiecookie.
+			</p>
+		</section>
+		<section>
+			<h2>Bezoekersstatistieken</h2>
+			<p class="mt-3">
+				Om te weten hoe de website gebruikt wordt, tellen we anoniem welke pagina's bekeken worden, via welke website of
+				zoekmachine bezoekers binnenkomen, het type toestel en klikken op knoppen zoals "bellen". We bewaren geen
+				IP-adres en plaatsen geen cookie. Om bezoekers niet dubbel te tellen, berekenen we per dag een onomkeerbare code
+				uit uw IP-adres en browser; die code verandert elke dag, zodat we u niet over meerdere dagen kunnen volgen. Deze
+				gegevens blijven op onze eigen servers in de Europese Unie en worden na 13 maanden verwijderd (rechtsgrond:
+				gerechtvaardigd belang). Bij een offerteaanvraag bewaren we ook via welk kanaal u op de website kwam.
+			</p>
+		</section>
+		<section>
+			<h2>Sociale media</h2>
+			<p class="mt-3">
+				De Instagram-foto's op de homepage worden vanaf onze eigen server getoond: Instagram ontvangt geen gegevens zolang
+				u er niet op klikt. Ook de deelknoppen (Facebook, WhatsApp) zijn gewone links. Pas wanneer u erop klikt, opent u
+				de website van dat platform en geldt het privacybeleid van Meta.
 			</p>
 		</section>
 		<section>

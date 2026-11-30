@@ -6,15 +6,19 @@
 	import ImageField from '$lib/components/admin/ImageField.svelte';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
 	import { ICON_NAMES } from '$lib/content';
+	import { formatDate, formatDateTime } from '$lib/format';
 
 	let { data, form } = $props();
 	const s = $derived(data.settings);
+	const ig = $derived(data.instagram);
+	let showGuide = $state(false);
 	const f = $derived(form as { section?: string; errors?: Record<string, string> } | null);
 	const err = (section: string, k: string) => (f?.section === section ? f.errors?.[k] : undefined);
 
 	const sections = [
 		{ id: 'hero', label: 'Hero' },
 		{ id: 'company', label: 'Bedrijf & contact' },
+		{ id: 'instagram', label: 'Instagram' },
 		{ id: 'about', label: 'Over ons' },
 		{ id: 'trust', label: 'Vertrouwensbalk' },
 		{ id: 'seo', label: 'SEO' },
@@ -117,6 +121,103 @@
 			</div>
 			<div class="sm:col-span-2">{@render saveBar('company')}</div>
 		</form>
+	</section>
+
+	<!-- INSTAGRAM -->
+	<section id="instagram" class="scroll-mt-20 rounded-lg bg-white p-5 ring-1 ring-ink-100 sm:p-6">
+		<h2 class="font-condensed text-2xl font-extrabold text-ink-950 uppercase">Instagram-feed</h2>
+		<p class="mb-5 text-sm text-ink-500">
+			Toont uw 6 nieuwste Instagram-berichten op de homepage. De feed vernieuwt zichzelf elk uur; de foto's worden op onze
+			eigen server bewaard, zodat bezoekers niets van Instagram laden.
+		</p>
+
+		{#if ig}
+			<div class="grid gap-5">
+				<div class="flex flex-wrap items-center gap-3 rounded-md bg-ink-50 p-4">
+					<Icon name="instagram" class="h-6 w-6 text-brand-600" />
+					<div class="min-w-0 flex-1">
+						<p class="font-semibold text-ink-900">Verbonden als <a class="underline underline-offset-2" href="https://www.instagram.com/{ig.username}/" target="_blank" rel="noopener">@{ig.username}</a></p>
+						<p class="text-sm text-ink-500">
+							{ig.posts.length} berichten
+							{#if ig.lastFetchAt}· laatst vernieuwd {formatDateTime(ig.lastFetchAt)}{/if}
+							{#if ig.tokenExpiresAt}· toegangscode geldig tot {formatDate(ig.tokenExpiresAt)} (wordt automatisch verlengd){/if}
+						</p>
+					</div>
+					<form method="POST" action="?/instagramToggle" use:enhance={submit('instagram')}>
+						<input type="hidden" name="enabled" value={ig.enabled ? '0' : '1'} />
+						<button class="btn-outline btn-sm" disabled={saving === 'instagram'}>
+							<Icon name={ig.enabled ? 'eye-off' : 'eye'} class="h-4 w-4" />{ig.enabled ? 'Verbergen' : 'Tonen op homepage'}
+						</button>
+					</form>
+				</div>
+
+				{#if ig.lastError}
+					<p class="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200" role="alert">
+						<strong>Laatste vernieuwing mislukt:</strong> {ig.lastError}
+					</p>
+				{/if}
+
+				{#if ig.posts.length}
+					<ul class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+						{#each ig.posts as p (p.id)}
+							<li><a href={p.permalink} target="_blank" rel="noopener" class="block aspect-square overflow-hidden rounded-md bg-ink-100"><img src={p.imageUrl} alt="" class="h-full w-full object-cover" loading="lazy" /></a></li>
+						{/each}
+					</ul>
+				{/if}
+
+				<div class="flex flex-wrap gap-2 border-t border-ink-100 pt-5">
+					<form method="POST" action="?/instagramRefresh" use:enhance={submit('instagram')}>
+						<button class="btn-outline btn-sm" disabled={saving === 'instagram'}>{saving === 'instagram' ? 'Bezig…' : 'Nu vernieuwen'}</button>
+					</form>
+					<button type="button" class="btn-outline btn-sm" onclick={() => (showGuide = !showGuide)}>Nieuwe toegangscode plakken</button>
+					<form
+						method="POST"
+						action="?/instagramDisconnect"
+						use:enhance={({ cancel }) => {
+							if (!confirm('Instagram loskoppelen? De feed verdwijnt van de homepage.')) return cancel();
+							saving = 'instagram';
+							return async ({ update }) => {
+								await update({ reset: false });
+								saving = null;
+							};
+						}}
+					>
+						<button class="btn btn-sm text-brand-700 hover:bg-brand-50"><Icon name="x" class="h-4 w-4" />Loskoppelen</button>
+					</form>
+				</div>
+			</div>
+		{/if}
+
+		{#if !ig || showGuide}
+			<div class="grid gap-5 {ig ? 'mt-5 border-t border-ink-100 pt-5' : ''}">
+				<details class="rounded-md bg-ink-50 p-4 text-sm text-ink-700" open={!ig}>
+					<summary class="cursor-pointer font-semibold text-ink-900">Hoe krijg ik een toegangscode?</summary>
+					<ol class="mt-3 list-decimal space-y-2 pl-5">
+						<li>Zet uw Instagram-account om naar een <strong>professioneel account</strong> (Bedrijf of Creator): Instagram-app → Instellingen → Accounttype en hulpmiddelen.</li>
+						<li>Uw webbouwer maakt een app aan op <a class="underline" href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com</a> met het product <em>Instagram → API-instelling met Instagram-login</em>.</li>
+						<li>Voeg uw Instagram-account toe en klik op <em>Token genereren</em>. Meld u aan met uw Instagram-gegevens en geef toestemming.</li>
+						<li>Kopieer de lange code en plak ze hieronder. De code is 60 dagen geldig en wordt daarna automatisch verlengd.</li>
+					</ol>
+				</details>
+				<form
+					method="POST"
+					action="?/instagramConnect"
+					use:enhance={() => {
+						saving = 'instagram';
+						return async ({ result, update }) => {
+							await update();
+							saving = null;
+							if (result.type === 'success') showGuide = false;
+						};
+					}} class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+					<div>
+						<label for="instagram-token" class="field-label">Toegangscode (access token)</label>
+						<input id="instagram-token" name="token" type="password" autocomplete="off" spellcheck="false" class="field font-mono" placeholder="IGAA…" />
+					</div>
+					<button class="btn-primary btn-sm !min-h-11" disabled={saving === 'instagram'}>{saving === 'instagram' ? 'Verbinden…' : 'Verbinden'}</button>
+				</form>
+			</div>
+		{/if}
 	</section>
 
 	<!-- ABOUT -->

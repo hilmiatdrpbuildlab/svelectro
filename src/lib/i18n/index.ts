@@ -5,6 +5,7 @@
  * projects, settings) would get per-locale columns or a translations table at that point.
  */
 const nl = {
+	'nav.home': 'Home',
 	'nav.services': 'Diensten',
 	'nav.projects': 'Realisaties',
 	'nav.about': 'Over ons',
@@ -91,6 +92,37 @@ const nl = {
 	'footer.hours': 'Openingsuren',
 	'footer.privacy': 'Privacybeleid',
 	'footer.rights': 'Alle rechten voorbehouden.',
+
+	'home.allServices': 'Alle diensten',
+	'home.allProjects': 'Alle realisaties',
+
+	'cta.title': 'Klaar voor een veilige, slimme installatie?',
+	'cta.text': 'Vertel kort wat u wilt laten doen en u krijgt een gratis, vrijblijvende offerte. Liever eerst even praten? Bel gerust.',
+
+	'instagram.title': 'Volg ons op Instagram',
+	'instagram.intro': 'Recent werk, rechtstreeks van de werf.',
+	'instagram.open': 'Bekijk op Instagram',
+
+	'share.title': 'Deel dit project',
+	'share.native': 'Delen',
+	'share.copy': 'Kopieer link',
+	'share.copied': 'Link gekopieerd',
+	'share.copyPrompt': 'Kopieer deze link:',
+
+	'social.follow': 'Volg ons',
+	'social.followTitle': 'Volg ons',
+	'social.followText': 'Recente realisaties en nieuws vindt u ook op onze sociale media.',
+
+	'seo.services.title': 'Diensten: elektriciteitswerken in {stad} | {naam}',
+	'seo.services.description':
+		'{diensten} en meer. {bedrijf} uit {stad}: vakwerk volgens het AREI, met een gratis, vrijblijvende offerte.',
+	'seo.projects.title': 'Realisaties: elektriciteitswerken in de Zuiderkempen | {naam}',
+	'seo.projects.description':
+		"Foto's van recente projecten van {bedrijf}: renovaties, nieuwbouw, laadpalen, domotica en zonne-energie in en rond {stad}.",
+	'seo.about.title': 'Over {naam}: erkend elektricien in {stad}',
+	'seo.contact.title': 'Contact en gratis offerte | {naam}',
+	'seo.contact.description':
+		'Vraag een gratis, vrijblijvende offerte aan bij {bedrijf} in {stad}. Bel {telefoon} of vul het formulier in, met een foto of plan als u wilt.',
 
 	'mobile.call': 'Bellen',
 	'mobile.quote': 'Gratis offerte'

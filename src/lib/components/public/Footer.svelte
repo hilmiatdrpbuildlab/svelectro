@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import { telHref, type CompanySettings } from '$lib/content';
 	import { t } from '$lib/i18n';
+	import { QUOTE_PATH } from '$lib/quote';
 
 	let { company, services }: { company: CompanySettings; services: { title: string; slug: string }[] } = $props();
 	const year = new Date().getFullYear();
@@ -55,7 +56,7 @@
 			<h2 class="eyebrow text-white">{t('nav.services')}</h2>
 			<ul class="mt-4 space-y-2 text-[0.95rem]">
 				{#each services.slice(0, 8) as s (s.slug)}
-					<li><a class="hover:text-white" href="#dienst-{s.slug}">{s.title}</a></li>
+					<li><a class="hover:text-white" href="/diensten#dienst-{s.slug}">{s.title}</a></li>
 				{/each}
 			</ul>
 		</div>
@@ -63,9 +64,12 @@
 		<div>
 			<h2 class="eyebrow text-white">{t('footer.links')}</h2>
 			<ul class="mt-4 space-y-2 text-[0.95rem]">
-				<li><a class="hover:text-white" href="#realisaties">{t('nav.projects')}</a></li>
-				<li><a class="hover:text-white" href="#over-ons">{t('nav.about')}</a></li>
-				<li><a class="hover:text-white" href="#offerte">{t('nav.cta')}</a></li>
+				<li><a class="hover:text-white" href="/">{t('nav.home')}</a></li>
+				<li><a class="hover:text-white" href="/diensten">{t('nav.services')}</a></li>
+				<li><a class="hover:text-white" href="/realisaties">{t('nav.projects')}</a></li>
+				<li><a class="hover:text-white" href="/over-ons">{t('nav.about')}</a></li>
+				<li><a class="hover:text-white" href="/contact">{t('nav.contact')}</a></li>
+				<li><a class="hover:text-white" href={QUOTE_PATH}>{t('nav.cta')}</a></li>
 			</ul>
 			<h2 class="eyebrow mt-8 text-white">{t('footer.hours')}</h2>
 			<p class="mt-3 text-[0.95rem]">{company.openingHours}</p>

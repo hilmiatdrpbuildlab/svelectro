@@ -4,7 +4,9 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { telHref, type CompanySettings } from '$lib/content';
 	import { fmt, t } from '$lib/i18n';
-	import { matchService, quoteState } from '$lib/state/quote.svelte';
+	import { matchService } from '$lib/quote';
+	import { visitEntry } from '$lib/client/track';
+	import { page } from '$app/state';
 
 	type Field = 'fullName' | 'email' | 'phone' | 'city' | 'serviceType' | 'message' | 'attachment' | 'form';
 	type TextField = 'fullName' | 'email' | 'phone' | 'city' | 'message';
@@ -19,8 +21,9 @@
 	let {
 		company,
 		serviceTitles,
-		form
-	}: { company: CompanySettings; serviceTitles: string[]; form: FormResult | null | undefined } = $props();
+		form,
+		level = 'h2'
+	}: { company: CompanySettings; serviceTitles: string[]; form: FormResult | null | undefined; level?: 'h1' | 'h2' } = $props();
 
 	const owner = $derived(company.owner.trim().split(/\s+/)[0] || company.name);
 
@@ -51,11 +54,14 @@
 		if (form?.values) fields = fromValues(form.values);
 	});
 
-	// A service card or project may pre-select the type of work.
-	let serviceType = $state('');
+	// A service or project links here with ?dienst=… to pre-select the type of work.
+	// svelte-ignore state_referenced_locally
+	let serviceType = $state(matchService(page.url.searchParams.get('dienst') ?? '', serviceTitles));
 	$effect(() => {
-		if (quoteState.serviceType) serviceType = matchService(quoteState.serviceType, serviceTitles);
+		const hint = page.url.searchParams.get('dienst');
+		if (hint) serviceType = matchService(hint, serviceTitles);
 	});
+
 	$effect(() => {
 		if (form?.values?.serviceType) serviceType = form.values.serviceType;
 	});
@@ -120,6 +126,14 @@
 		{ icon: 'clock', label: 'Bereikbaar', value: company.openingHours, href: '' }
 	]);
 
+	const socials = $derived(
+		[
+			{ name: 'facebook', href: company.facebook, label: 'Facebook' },
+			{ name: 'instagram', href: company.instagram, label: 'Instagram' },
+			{ name: 'linkedin', href: company.linkedin, label: 'LinkedIn' }
+		].filter((x) => x.href)
+	);
+
 	const steps = $derived([
 		fmt(t('contact.next.1'), { naam: owner }),
 		t('contact.next.2'),
@@ -138,7 +152,7 @@
 <section id="contact" class="bg-white py-20 sm:py-28" aria-labelledby="contact-titel">
 	<div class="container-x grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16 lg:gap-y-12">
 		<div class="lg:col-start-1 lg:row-start-1">
-			<h2 id="contact-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance text-ink-950">{t('contact.title')}</h2>
+			<svelte:element this={level} id="contact-titel" class="display text-[clamp(2.4rem,5.5vw,4rem)] text-balance text-ink-950">{t('contact.title')}</svelte:element>
 			<p class="mt-5 max-w-md text-lg leading-relaxed text-ink-600">{t('contact.intro')}</p>
 
 			<div class="mt-8 max-w-md">
@@ -159,7 +173,7 @@
 
 		<div
 			id="offerte"
-			class="rounded-lg bg-ink-50 p-6 ring-1 ring-ink-100 sm:p-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+			class="scroll-mt-24 rounded-lg bg-ink-50 p-6 ring-1 ring-ink-100 sm:p-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
 		>
 			{#if done}
 				<div class="flex min-h-[28rem] flex-col items-start justify-center" role="status">
@@ -189,7 +203,10 @@
 					enctype="multipart/form-data"
 					novalidate
 					aria-describedby="offerte-verplicht"
-					use:enhance={({ cancel, formElement }) => {
+					use:enhance={({ cancel, formElement, formData }) => {
+						// Where this visit started (kept in memory only), so the CMS shows where the lead came from.
+						const entry = visitEntry();
+						if (entry) formData.set('lead', JSON.stringify({ r: entry.referrer.slice(0, 500), l: entry.landing.slice(0, 500) }));
 						attempted = true;
 						serverError = false;
 						if (Object.keys(clientErrors).length) {
@@ -408,6 +425,22 @@
 				{/each}
 			</ul>
 			<p class="mt-4 text-sm text-ink-500">{company.legalName} · BTW {company.vat}</p>
+
+			{#if socials.length}
+				<div class="mt-8">
+					<p class="font-condensed text-lg font-extrabold text-ink-950 uppercase">{t('social.followTitle')}</p>
+					<p class="mt-1 text-ink-600">{t('social.followText')}</p>
+					<ul class="mt-4 flex flex-wrap gap-2">
+						{#each socials as s (s.name)}
+							<li>
+								<a href={s.href} target="_blank" rel="noopener" class="btn-outline btn-sm">
+									<Icon name={s.name} class="h-4 w-4" />{s.label}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 		</div>
 	</div>
 </section>
