@@ -13,7 +13,7 @@
 />
 
 <article class="container-x max-w-3xl py-16 sm:py-24">
-	<h1 class="display text-5xl text-ink-950 sm:text-6xl">Privacybeleid</h1>
+	<h1 class="display text-[clamp(2.5rem,13vw,3rem)] text-ink-950 sm:text-6xl">Privacybeleid</h1>
 	<div class="mt-10 space-y-8 text-lg leading-relaxed text-ink-700 [&_h2]:font-condensed [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-ink-950 [&_h2]:uppercase">
 		<section>
 			<h2>Wie zijn wij?</h2>

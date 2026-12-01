@@ -39,6 +39,15 @@
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	});
+
+	// The menu only exists below lg. Close it when the viewport grows past that (e.g. a tablet
+	// rotated to landscape), or the page would stay scroll-locked behind a hidden menu.
+	$effect(() => {
+		const mq = window.matchMedia('(min-width: 64rem)');
+		const onChange = (e: MediaQueryListEvent) => e.matches && (open = false);
+		mq.addEventListener('change', onChange);
+		return () => mq.removeEventListener('change', onChange);
+	});
 </script>
 
 <a
@@ -96,34 +105,39 @@
 			</button>
 		</div>
 	</nav>
-
-	{#if open}
-		<div id="mobiel-menu" class="fixed inset-x-0 top-[4.5rem] bottom-0 z-40 overflow-y-auto bg-ink-950 lg:hidden">
-			<ul class="container-x flex flex-col py-4">
-				{#each links as l, i (l.href)}
-					<li style="animation-delay:{i * 40}ms" class="animate-[menuIn_.3s_var(--ease-snap)_both]">
-						<a
-							href={l.href}
-							onclick={() => (open = false)}
-							aria-current={isCurrent(l.href) ? 'page' : undefined}
-							class="display flex items-center justify-between border-b border-white/10 py-5 text-4xl text-white aria-[current]:text-brand-500"
-						>
-							{l.label}
-							<Icon name="arrow-right" class="h-6 w-6 text-brand-500" />
-						</a>
-					</li>
-				{/each}
-			</ul>
-			<div class="container-x grid gap-3 pt-2 pb-10">
-				<a href={telHref(company.phone)} class="btn-ghost-light w-full">
-					<Icon name="phone" class="h-4 w-4" />
-					{company.phone}
-				</a>
-				<a href={QUOTE_PATH} onclick={() => (open = false)} class="btn-primary w-full">{t('nav.cta')}</a>
-			</div>
-		</div>
-	{/if}
 </header>
+
+<!--
+	Outside <header> on purpose: once scrolled, the header gets backdrop-blur, and a
+	backdrop-filter makes the header the containing block for position:fixed children. The
+	menu would then be sized against the 72px header (zero height) instead of the viewport.
+-->
+{#if open}
+	<div id="mobiel-menu" class="fixed inset-x-0 top-[4.5rem] bottom-0 z-50 overflow-y-auto overscroll-contain bg-ink-950 lg:hidden">
+		<ul class="container-x flex flex-col py-4">
+			{#each links as l, i (l.href)}
+				<li style="animation-delay:{i * 40}ms" class="animate-[menuIn_.3s_var(--ease-snap)_both]">
+					<a
+						href={l.href}
+						onclick={() => (open = false)}
+						aria-current={isCurrent(l.href) ? 'page' : undefined}
+						class="display flex items-center justify-between border-b border-white/10 py-5 text-4xl text-white aria-[current]:text-brand-500"
+					>
+						{l.label}
+						<Icon name="arrow-right" class="h-6 w-6 text-brand-500" />
+					</a>
+				</li>
+			{/each}
+		</ul>
+		<div class="container-x grid gap-3 pt-2 pb-10">
+			<a href={telHref(company.phone)} class="btn-ghost-light w-full">
+				<Icon name="phone" class="h-4 w-4" />
+				{company.phone}
+			</a>
+			<a href={QUOTE_PATH} onclick={() => (open = false)} class="btn-primary w-full">{t('nav.cta')}</a>
+		</div>
+	</div>
+{/if}
 
 <style>
 	@keyframes -global-menuIn {
