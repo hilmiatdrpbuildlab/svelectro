@@ -113,10 +113,10 @@
 		{/if}
 		<div class="p-6 sm:p-10">
 			<div class="flex items-center gap-4">
-				<span class="inline-flex h-12 w-12 items-center justify-center rounded-md bg-brand-50 text-brand-600">
+				<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600">
 					<Icon name={active.iconName} class="h-6 w-6" />
 				</span>
-				<h3 class="display text-3xl text-ink-950 sm:text-4xl">{active.title}</h3>
+				<h3 class="display min-w-0 text-2xl text-ink-950 sm:text-4xl">{active.title}</h3>
 			</div>
 			<div class="mt-6 space-y-4 text-lg leading-relaxed text-ink-700">
 				<RichText text={active.fullDescription || active.shortDescription} />

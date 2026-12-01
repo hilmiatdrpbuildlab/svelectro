@@ -157,7 +157,7 @@
 							</span>
 						{/if}
 						<span class="absolute inset-x-0 bottom-0 p-3 sm:p-5">
-							<span class="font-condensed block leading-tight font-extrabold text-balance text-white uppercase {tile(i) ? 'text-2xl sm:text-3xl' : 'text-base sm:text-xl'}">
+							<span class="font-condensed block leading-tight font-extrabold text-balance text-white uppercase hyphens-auto {tile(i) ? 'text-2xl sm:text-3xl' : 'text-base sm:text-xl'}">
 								{p.title}
 							</span>
 							{#if p.location}

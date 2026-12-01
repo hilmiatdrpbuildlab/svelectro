@@ -39,19 +39,23 @@
 >
 	{#if open}
 		<div
-			class="relative max-h-[100dvh] overflow-y-auto {size === 'full' ? 'h-full' : 'sm:max-h-[92dvh] sm:rounded-lg'} {tone ===
+			class="relative max-h-[100dvh] overflow-y-auto overscroll-contain {size === 'full' ? 'h-full' : 'sm:max-h-[92dvh] sm:rounded-lg'} {tone ===
 			'dark'
 				? 'bg-ink-950 text-white'
 				: 'bg-white text-ink-800'} shadow-2xl"
 		>
-			<button
-				type="button"
-				onclick={() => (open = false)}
-				class="absolute top-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-md bg-ink-950/70 text-white backdrop-blur transition hover:bg-ink-950"
-			>
-				<Icon name="x" class="h-5 w-5" />
-				<span class="sr-only">Sluiten</span>
-			</button>
+			<!-- Zero-height sticky rail: the close button stays in view while long content scrolls
+			     (on phones the dialog fills the screen, so there is no backdrop left to tap). -->
+			<div class="sticky top-0 z-10 h-0">
+				<button
+					type="button"
+					onclick={() => (open = false)}
+					class="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-md bg-ink-950/70 text-white backdrop-blur transition hover:bg-ink-950"
+				>
+					<Icon name="x" class="h-5 w-5" />
+					<span class="sr-only">Sluiten</span>
+				</button>
+			</div>
 			{@render children()}
 		</div>
 	{/if}

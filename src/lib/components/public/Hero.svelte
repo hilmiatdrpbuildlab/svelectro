@@ -11,7 +11,8 @@
 
 	<div class="container-x grid items-center gap-12 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-20 lg:pb-24">
 		<div class="max-w-2xl">
-			<h1 class="display text-[clamp(3.2rem,9vw,6rem)] text-balance">
+			<!-- Steps down below ~394px so ELEKTRICITEIT. still fits a 320px phone on one line. -->
+			<h1 class="display text-[clamp(2.75rem,13vw,3.2rem)] text-balance sm:text-[clamp(3.2rem,9vw,6rem)]">
 				{hero.title}
 				<span class="switch-on block text-brand-500">{hero.titleAccent}</span>
 			</h1>
